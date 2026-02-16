@@ -19,6 +19,13 @@ public class SuperfluouslyIgnoredClass {
     public func someMethod() {}
 }
 
+// MARK: - Assign-only property with ignore comment (NOT superfluous)
+public class AssignOnlyIgnoredPropertyHolder {
+    // periphery:ignore
+    public var assignOnlyProp: Int = 0
+    public func assign() { assignOnlyProp = 42 }
+}
+
 public func useSuperfluouslyIgnoredClass() {
     _ = SuperfluouslyIgnoredClass()
 }

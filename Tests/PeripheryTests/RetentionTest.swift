@@ -1216,6 +1216,11 @@ final class RetentionTest: FixtureSourceGraphTestCase {
             assertNotSuperfluousIgnoreCommand(.functionMethodInstance("methodB()"))
             assertNotSuperfluousIgnoreCommand(.functionMethodInstance("methodC()"))
 
+            // Test assign-only property with ignore comment — ignore is NOT superfluous
+            assertReferenced(.class("AssignOnlyIgnoredPropertyHolder")) {
+                self.assertNotSuperfluousIgnoreCommand(.varInstance("assignOnlyProp"))
+            }
+
             // Test superfluous ignore for parameters
             assertReferenced(.class("ParameterIgnoreClass")) {
                 self.assertReferenced(.functionMethodInstance("superfluousParamIgnore(usedParam:)")) {

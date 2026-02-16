@@ -51,6 +51,7 @@ public enum ScanResultBuilder {
                 .keys
                 .filter { decl in
                     hasReferencesFromNonIgnoredCode(decl, graph: graph)
+                        && !isAssignOnlyProperty(decl, graph: graph, configuration: configuration)
                 }
 
             // 2. Parameters with ignore comments that are actually used (not in unusedParameters)
@@ -103,6 +104,29 @@ public enum ScanResultBuilder {
         }
 
         return false
+    }
+
+    /// Checks if a declaration would be flagged as an assign-only property.
+    private static func isAssignOnlyProperty(_ decl: Declaration, graph: SourceGraph, configuration: Configuration) -> Bool {
+        guard !configuration.retainAssignOnlyProperties,
+              decl.kind.isVariableKind,
+              decl.declaredType != nil,
+              decl.attributes.isEmpty,
+              !decl.isComplexProperty,
+              decl.parent?.kind != .protocol,
+              let setter = decl.declarations.first(where: { $0.kind == .functionAccessorSetter }),
+              let getter = decl.declarations.first(where: { $0.kind == .functionAccessorGetter }),
+              hasNonRetainedReferences(to: setter, graph: graph),
+              !hasNonRetainedReferences(to: getter, graph: graph)
+        else { return false }
+
+        return true
+    }
+
+    /// Checks if a declaration has any non-retained references.
+    /// Retained references are added by the ignore comment system and don't represent real usage.
+    private static func hasNonRetainedReferences(to decl: Declaration, graph: SourceGraph) -> Bool {
+        graph.references(to: decl).contains { $0.kind != .retained }
     }
 
     /// Finds parameters that have `// periphery:ignore:parameters` comments but are actually used.
